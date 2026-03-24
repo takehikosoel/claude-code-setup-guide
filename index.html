@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code セットアップガイド</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+  }
+
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Slide 1: Title */
+  .slide-title {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  }
+  .slide-title::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(211,161,98,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    border-radius: 50%;
+  }
+  .slide-title .logo {
+    width: 120px; height: 120px;
+    background: linear-gradient(135deg, #d3a162, #e8c587);
+    border-radius: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px; font-weight: 900; color: #1a1a2e;
+    margin-bottom: 40px;
+    box-shadow: 0 20px 60px rgba(211,161,98,0.3);
+  }
+  .slide-title h1 {
+    font-size: 56px; font-weight: 900;
+    background: linear-gradient(135deg, #d3a162, #f0d8a8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-align: center; margin-bottom: 16px;
+  }
+  .slide-title .subtitle {
+    font-size: 22px; color: #8899aa;
+    text-align: center; margin-bottom: 40px;
+  }
+  .slide-title .badge {
+    display: inline-block;
+    background: rgba(211,161,98,0.15);
+    border: 1px solid rgba(211,161,98,0.3);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 16px; color: #d3a162;
+  }
+
+  /* Slide 2: What is Claude Code */
+  .slide-what {
+    background: linear-gradient(135deg, #1a1a2e 0%, #1e2a3a 100%);
+  }
+  .slide-what .content { max-width: 900px; width: 100%; }
+  .slide-what h2 {
+    font-size: 42px; font-weight: 900; margin-bottom: 40px;
+    color: #f0d8a8; text-align: center;
+  }
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 20px;
+  }
+  .what-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 36px;
+    text-align: center;
+    transition: transform 0.3s;
+  }
+  .what-card:hover { transform: translateY(-4px); }
+  .what-card .icon {
+    font-size: 48px; margin-bottom: 16px;
+    display: block;
+  }
+  .what-card h3 { font-size: 20px; color: #d3a162; margin-bottom: 10px; }
+  .what-card p { font-size: 16px; color: #99aabb; line-height: 1.7; }
+
+  .comparison-box {
+    margin-top: 40px;
+    background: rgba(211,161,98,0.08);
+    border: 1px solid rgba(211,161,98,0.2);
+    border-radius: 16px;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: center;
+  }
+  .comparison-box .arrow { font-size: 32px; color: #d3a162; }
+  .comparison-item {
+    text-align: center;
+  }
+  .comparison-item .icon { font-size: 40px; display: block; margin-bottom: 8px; }
+  .comparison-item .label { font-size: 14px; color: #8899aa; }
+  .comparison-item .name { font-size: 18px; font-weight: 700; color: #e0e0e0; }
+
+  /* Step slides */
+  .slide-step {
+    background: linear-gradient(135deg, #1a1a2e 0%, #1e2a3a 100%);
+  }
+  .slide-step .content { max-width: 960px; width: 100%; }
+
+  .step-header {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 40px;
+  }
+  .step-number {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #d3a162, #e8c587);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900; color: #1a1a2e;
+    flex-shrink: 0;
+  }
+  .step-header h2 {
+    font-size: 36px; font-weight: 900; color: #f0d8a8;
+  }
+  .step-desc {
+    font-size: 18px; color: #8899aa; margin-top: 4px;
+  }
+
+  .os-tabs {
+    display: flex; gap: 0; margin-bottom: 0;
+  }
+  .os-tab {
+    padding: 14px 32px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    font-size: 16px; font-weight: 700;
+    color: #8899aa;
+    cursor: default;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .os-tab.active {
+    background: rgba(211,161,98,0.1);
+    border-color: rgba(211,161,98,0.3);
+    color: #d3a162;
+  }
+  .os-tab .os-icon { font-size: 20px; }
+
+  .terminal-box {
+    background: #0d1117;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 0 12px 12px 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .terminal-header {
+    background: #161b22;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .terminal-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .terminal-dot.red { background: #ff5f57; }
+  .terminal-dot.yellow { background: #febc2e; }
+  .terminal-dot.green { background: #28c840; }
+  .terminal-header .title {
+    margin-left: 8px; font-size: 13px; color: #6e7681;
+  }
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 15px;
+    line-height: 2;
+  }
+  .terminal-body .prompt { color: #7ee787; }
+  .terminal-body .command { color: #e0e0e0; }
+  .terminal-body .comment { color: #6e7681; font-style: italic; }
+  .terminal-body .output { color: #58a6ff; }
+
+  .info-box {
+    background: rgba(88,166,255,0.08);
+    border-left: 4px solid #58a6ff;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .info-box .info-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .info-box p { font-size: 15px; color: #99aabb; line-height: 1.6; }
+
+  .warn-box {
+    background: rgba(254,188,46,0.08);
+    border-left: 4px solid #febc2e;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .warn-box .warn-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .warn-box p { font-size: 15px; color: #99aabb; line-height: 1.6; }
+
+  .success-box {
+    background: rgba(40,200,64,0.08);
+    border-left: 4px solid #28c840;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .success-box .success-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .success-box p { font-size: 15px; color: #99aabb; line-height: 1.6; }
+
+  /* Visual diagram */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+  }
+  .flow-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 20px 24px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .flow-item .icon { font-size: 36px; display: block; margin-bottom: 8px; }
+  .flow-item .label { font-size: 14px; color: #d3a162; font-weight: 700; }
+  .flow-item .sub { font-size: 12px; color: #6e7681; margin-top: 4px; }
+  .flow-arrow { font-size: 28px; color: #d3a162; }
+
+  /* Login table */
+  .login-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    margin: 20px 0;
+  }
+  .login-table td {
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.04);
+    font-size: 16px;
+  }
+  .login-table tr td:first-child {
+    border-radius: 12px 0 0 12px;
+    font-weight: 700;
+    color: #d3a162;
+    width: 120px;
+    text-align: center;
+    font-size: 18px;
+  }
+  .login-table tr td:last-child {
+    border-radius: 0 12px 12px 0;
+    color: #99aabb;
+  }
+  .login-table .recommended {
+    background: rgba(211,161,98,0.12);
+    border: 1px solid rgba(211,161,98,0.25);
+  }
+  .rec-badge {
+    display: inline-block;
+    background: #d3a162;
+    color: #1a1a2e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* Tips slide */
+  .slide-tips {
+    background: linear-gradient(135deg, #1a1a2e 0%, #1e2a3a 100%);
+  }
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 900px;
+    margin-top: 30px;
+  }
+  .tip-card {
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .tip-card.do {
+    background: rgba(40,200,64,0.06);
+    border: 1px solid rgba(40,200,64,0.2);
+  }
+  .tip-card.dont {
+    background: rgba(255,95,87,0.06);
+    border: 1px solid rgba(255,95,87,0.2);
+  }
+  .tip-card h3 {
+    font-size: 20px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tip-card.do h3 { color: #28c840; }
+  .tip-card.dont h3 { color: #ff5f57; }
+  .tip-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .tip-card li {
+    padding: 8px 0;
+    font-size: 15px;
+    color: #99aabb;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.6;
+  }
+  .tip-card li::before {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .tip-card.do li::before { content: '✓'; color: #28c840; font-weight: 700; }
+  .tip-card.dont li::before { content: '✗'; color: #ff5f57; font-weight: 700; }
+
+  /* Troubleshooting */
+  .trouble-list {
+    max-width: 900px;
+    width: 100%;
+    margin-top: 30px;
+  }
+  .trouble-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .trouble-icon {
+    font-size: 28px; flex-shrink: 0; margin-top: 4px;
+  }
+  .trouble-item .symptom {
+    font-size: 16px; font-weight: 700; color: #ff5f57;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    margin-bottom: 6px;
+  }
+  .trouble-item .fix {
+    font-size: 15px; color: #99aabb; line-height: 1.6;
+  }
+
+  /* Divider */
+  .slide-divider {
+    width: 80px; height: 4px;
+    background: linear-gradient(90deg, #d3a162, #e8c587);
+    border-radius: 2px;
+    margin: 20px 0;
+  }
+
+  /* Page number */
+  .page-num {
+    position: absolute;
+    bottom: 30px;
+    right: 40px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.2);
+    font-weight: 700;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0f0f1a; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+  /* Print / PDF */
+  @media print {
+    .slide { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== Slide 1: Title ==================== -->
+<div class="slide slide-title">
+  <div class="logo">C_</div>
+  <h1>Claude Code<br>セットアップガイド</h1>
+  <p class="subtitle">非エンジニアでもできる！ターミナルからAIを使う方法</p>
+  <div class="badge">所要時間：約10分 ｜ 必要なもの：PC + ネット環境</div>
+  <span class="page-num">1 / 8</span>
+</div>
+
+<!-- ==================== Slide 2: What is Claude Code ==================== -->
+<div class="slide slide-what">
+  <div class="content">
+    <h2>Claude Code ってなに？</h2>
+    <div class="comparison-box">
+      <div class="comparison-item">
+        <span class="icon">🌐</span>
+        <div class="name">claude.ai</div>
+        <div class="label">ブラウザで使うClaude</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="comparison-item">
+        <span class="icon">⬛</span>
+        <div class="name">Claude Code</div>
+        <div class="label">ターミナルで使うClaude</div>
+      </div>
+    </div>
+    <div class="what-grid">
+      <div class="what-card">
+        <span class="icon">💬</span>
+        <h3>日本語で指示するだけ</h3>
+        <p>「このファイルを修正して」と自然言語で頼める。コマンドの暗記は不要</p>
+      </div>
+      <div class="what-card">
+        <span class="icon">📁</span>
+        <h3>ファイルを直接操作</h3>
+        <p>PC上のファイルを読み書きできる。コピペの手間がなくなる</p>
+      </div>
+      <div class="what-card">
+        <span class="icon">⚡</span>
+        <h3>コードを自動生成・修正</h3>
+        <p>バグ修正、新機能追加、リファクタリングをAIが実行</p>
+      </div>
+      <div class="what-card">
+        <span class="icon">🔒</span>
+        <h3>ローカルで安全に動作</h3>
+        <p>自分のPCの中で動くので、外部にデータが漏れにくい</p>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">2 / 8</span>
+</div>
+
+<!-- ==================== Slide 3: Step 0 - Pro Plan ==================== -->
+<div class="slide slide-step">
+  <div class="content">
+    <div class="step-header">
+      <div class="step-number">0</div>
+      <div>
+        <h2>Claude Pro プランに加入する</h2>
+        <p class="step-desc">Claude Codeを使うにはPro以上のプランが必要です</p>
+      </div>
+    </div>
+
+    <div class="flow-diagram">
+      <div class="flow-item">
+        <span class="icon">🌐</span>
+        <div class="label">claude.ai にアクセス</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">👤</span>
+        <div class="label">アカウント作成</div>
+        <div class="sub">メール or Google</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">⭐</span>
+        <div class="label">Proにアップグレード</div>
+        <div class="sub">月額 $20</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">💳</span>
+        <div class="label">支払い情報を入力</div>
+        <div class="sub">クレジットカード</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <span class="info-icon">💡</span>
+      <p>ログイン後、画面左下の <strong>「Upgrade to Pro」</strong> ボタン、または設定画面の「Subscription」からプラン変更できます。</p>
+    </div>
+
+    <div class="success-box">
+      <span class="success-icon">✅</span>
+      <p>支払いが完了すれば、すぐにClaude Codeが使えるようになります。</p>
+    </div>
+  </div>
+  <span class="page-num">3 / 8</span>
+</div>
+
+<!-- ==================== Slide 4: Step 1 - Node.js ==================== -->
+<div class="slide slide-step">
+  <div class="content">
+    <div class="step-header">
+      <div class="step-number">1</div>
+      <div>
+        <h2>Node.js をインストールする</h2>
+        <p class="step-desc">Claude Codeを動かすための「土台」となるソフトウェア</p>
+      </div>
+    </div>
+
+    <!-- Mac -->
+    <div class="os-tabs">
+      <div class="os-tab active"><span class="os-icon">🍎</span> Mac</div>
+    </div>
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="title">ターミナル（command + スペース → 「ターミナル」で検索）</span>
+      </div>
+      <div class="terminal-body">
+        <span class="comment"># ① まずbrewがあるか確認</span><br>
+        <span class="prompt">$ </span><span class="command">brew --version</span><br><br>
+        <span class="comment"># ② エラーが出たらbrewをインストール（1行で入力）</span><br>
+        <span class="prompt">$ </span><span class="command">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span><br><br>
+        <span class="comment"># ③ Node.jsをインストール</span><br>
+        <span class="prompt">$ </span><span class="command">brew install node</span><br><br>
+        <span class="comment"># ④ 確認</span><br>
+        <span class="prompt">$ </span><span class="command">node -v</span><br>
+        <span class="output">v22.x.x ← こんな数字が出ればOK!</span>
+      </div>
+    </div>
+
+    <!-- Windows -->
+    <div class="os-tabs" style="margin-top: 20px;">
+      <div class="os-tab active"><span class="os-icon">🪟</span> Windows</div>
+    </div>
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="title">PowerShell（スタートメニュー →「PowerShell」で検索）</span>
+      </div>
+      <div class="terminal-body">
+        <span class="comment"># ① Node.jsをインストール</span><br>
+        <span class="prompt">PS&gt; </span><span class="command">winget install OpenJS.NodeJS.LTS</span><br><br>
+        <span class="comment"># ② PowerShellを一度閉じて、開き直す（重要！）</span><br><br>
+        <span class="comment"># ③ 確認</span><br>
+        <span class="prompt">PS&gt; </span><span class="command">node -v</span><br>
+        <span class="output">v22.x.x ← こんな数字が出ればOK!</span>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <span class="warn-icon">⚠️</span>
+      <p><strong>Windows の方へ：</strong>インストール後は必ずPowerShellを閉じて開き直してください。これをしないと <code>node</code> コマンドが認識されません。</p>
+    </div>
+  </div>
+  <span class="page-num">4 / 8</span>
+</div>
+
+<!-- ==================== Slide 5: Step 2 - Install Claude Code ==================== -->
+<div class="slide slide-step">
+  <div class="content">
+    <div class="step-header">
+      <div class="step-number">2</div>
+      <div>
+        <h2>Claude Code をインストールする</h2>
+        <p class="step-desc">Mac / Windows 共通のコマンドです</p>
+      </div>
+    </div>
+
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="title">ターミナル / PowerShell</span>
+      </div>
+      <div class="terminal-body">
+        <span class="comment"># Claude Code をインストール</span><br>
+        <span class="prompt">$ </span><span class="command">npm install -g @anthropic-ai/claude-code</span><br><br>
+        <span class="comment"># 確認</span><br>
+        <span class="prompt">$ </span><span class="command">claude --version</span><br>
+        <span class="output">1.x.x ← バージョン番号が出ればOK!</span>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <span class="warn-icon">⚠️</span>
+      <p><strong>Windowsでエラーが出る場合：</strong>PowerShellを<strong>「管理者として実行」</strong>してからもう一度試してください。<br>（PowerShellを右クリック → 「管理者として実行」）</p>
+    </div>
+
+    <div class="info-box">
+      <span class="info-icon">💡</span>
+      <p>このコマンドは「npmという道具を使って、Claude Codeを世界中で使えるように（-g = global）インストールする」という意味です。</p>
+    </div>
+  </div>
+  <span class="page-num">5 / 8</span>
+</div>
+
+<!-- ==================== Slide 6: Step 3 - Launch & Login ==================== -->
+<div class="slide slide-step">
+  <div class="content">
+    <div class="step-header">
+      <div class="step-number">3</div>
+      <div>
+        <h2>起動してログインする</h2>
+        <p class="step-desc">あと少しで完了です！</p>
+      </div>
+    </div>
+
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="title">ターミナル / PowerShell</span>
+      </div>
+      <div class="terminal-body">
+        <span class="prompt">$ </span><span class="command">claude</span><br><br>
+        <span class="output">? How would you like to authenticate?</span><br>
+        <span class="output">&gt; 1. Claude Pro / Max subscription</span><br>
+        <span class="output">  2. Anthropic Console (API)</span>
+      </div>
+    </div>
+
+    <table class="login-table">
+      <tr class="recommended">
+        <td>1 を選択 <span class="rec-badge">推奨</span></td>
+        <td><strong>Claude Pro / Max プランで利用する方</strong><br>ステップ0で加入したアカウントでログイン</td>
+      </tr>
+      <tr>
+        <td>2 を選択</td>
+        <td>Anthropic Console（API従量課金）で利用する方<br><span style="color:#6e7681">※Proプランの方はこちらは不要</span></td>
+      </tr>
+    </table>
+
+    <div class="flow-diagram">
+      <div class="flow-item">
+        <span class="icon">1️⃣</span>
+        <div class="label">1 を選択</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">🌐</span>
+        <div class="label">ブラウザが開く</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">🔑</span>
+        <div class="label">ログイン</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <span class="icon">✅</span>
+        <div class="label">&gt; が出たら完了!</div>
+      </div>
+    </div>
+
+    <div class="success-box">
+      <span class="success-icon">🎉</span>
+      <p><code>&gt;</code> マークが表示されたらセットアップ完了！日本語で指示を入力してみましょう。</p>
+    </div>
+  </div>
+  <span class="page-num">6 / 8</span>
+</div>
+
+<!-- ==================== Slide 7: Tips ==================== -->
+<div class="slide slide-tips">
+  <div style="text-align:center;">
+    <h2 style="font-size:42px;font-weight:900;color:#f0d8a8;margin-bottom:8px;">使い始めのコツ</h2>
+    <p style="font-size:18px;color:#8899aa;">最初に知っておくと安心なポイント</p>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card do">
+      <h3>✅ やること</h3>
+      <ul>
+        <li>小さいタスクから始める<br>（「この部分だけ直して」）</li>
+        <li>範囲を限定して指示する<br>（「このファイルの10行目を修正して」）</li>
+        <li>変更前にブランチを切る<br>（<code>git checkout -b 作業名</code>）</li>
+        <li>わからなかったらまずClaudeに聞く</li>
+      </ul>
+    </div>
+    <div class="tip-card dont">
+      <h3>❌ やらないこと</h3>
+      <ul>
+        <li>「全部作って」と丸投げしない</li>
+        <li>「Always allow」を全部押さない<br>（権限は都度確認が安全）</li>
+        <li>機密ファイル（.env、秘密鍵）がある<br>フォルダで無防備に使わない</li>
+        <li>出力をよく読まずに承認しない</li>
+      </ul>
+    </div>
+  </div>
+  <span class="page-num">7 / 8</span>
+</div>
+
+<!-- ==================== Slide 8: Troubleshooting ==================== -->
+<div class="slide slide-step">
+  <div style="text-align:center; margin-bottom: 30px;">
+    <h2 style="font-size:42px;font-weight:900;color:#f0d8a8;margin-bottom:8px;">困ったときは</h2>
+    <p style="font-size:18px;color:#8899aa;">よくあるエラーと対処法</p>
+  </div>
+  <div class="trouble-list">
+    <div class="trouble-item">
+      <span class="trouble-icon">🔴</span>
+      <div>
+        <div class="symptom">node: command not found</div>
+        <div class="fix">Node.jsがインストールされていません → <strong>ステップ1</strong>からやり直してください。<br>Windowsの場合はPowerShellの再起動も忘れずに。</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <span class="trouble-icon">🔴</span>
+      <div>
+        <div class="symptom">npm: command not found</div>
+        <div class="fix">npmはNode.jsに含まれています → <strong>ステップ1</strong>でNode.jsをインストールしてください。</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <span class="trouble-icon">🔴</span>
+      <div>
+        <div class="symptom">claude: command not found</div>
+        <div class="fix">Claude Codeがインストールされていません → <strong>ステップ2</strong>からやり直してください。</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <span class="trouble-icon">🟡</span>
+      <div>
+        <div class="symptom">ログインできない</div>
+        <div class="fix">ブラウザで <strong>claude.ai</strong> に直接ログインできるか先に確認してください。<br>ブラウザが自動で開かない場合は、表示されるURLを手動でコピーして開いてください。</div>
+      </div>
+    </div>
+    <div class="trouble-item">
+      <span class="trouble-icon">🟡</span>
+      <div>
+        <div class="symptom">Windowsでインストールが失敗する</div>
+        <div class="fix">PowerShellを<strong>「管理者として実行」</strong>してからもう一度試してください。<br><code>winget</code> が使えない場合は、Microsoft Storeから「アプリ インストーラー」を更新してください。</div>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">8 / 8</span>
+</div>
+
+</body>
+</html>
